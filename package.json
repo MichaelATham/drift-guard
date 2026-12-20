@@ -40,5 +40,11 @@
     "semver": "^7.8.0",
     "typescript": "~5.9.3",
     "yaml": "^2.9.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MichaelATham/drift-guard.git"
+  },
+  "homepage": "https://github.com/MichaelATham/drift-guard#readme",
+  "author": "Michael Tham"
 }

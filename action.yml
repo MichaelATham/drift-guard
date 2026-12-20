@@ -11,7 +11,7 @@ inputs:
     description: "Extra arguments, e.g. --only code,deps or --fail-on error"
     default: ""
   version:
-    description: "driftwatch version to run"
+    description: "drift version to run"
     default: latest
   working-directory:
     description: "Project directory"
@@ -25,4 +25,4 @@ runs:
         DRIFT_COMMAND: ${{ inputs.command }}
         DRIFT_ARGS: ${{ inputs.args }}
         DRIFT_VERSION: ${{ inputs.version }}
-      run: npx --yes "driftwatch@${DRIFT_VERSION}" "${DRIFT_COMMAND}" ${DRIFT_ARGS}
+      run: npx --yes "@michaelatham/driftguard@${DRIFT_VERSION}" "${DRIFT_COMMAND}" ${DRIFT_ARGS}

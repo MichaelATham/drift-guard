@@ -1,4 +1,4 @@
-# driftwatch
+# drift
 
 Find deprecated dependencies and API usage in your code, fix what can be fixed safely, and open pull requests for it. Run it like a formatter.
 
@@ -17,7 +17,7 @@ The design is in [SPEC.md](SPEC.md).
 Requires Node.js 22 or later.
 
 ```sh
-npm install --save-dev driftwatch
+npm install --save-dev @michaelatham/driftguard
 npx drift
 
 # or, working on drift itself from this folder

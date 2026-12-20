@@ -435,7 +435,7 @@ export function prBody(group, findings, check, extra = {}) {
     verified,
     '',
     '---',
-    'Opened by driftwatch. To silence a finding, add `// drift-ignore-next-line <rule>` above it or list the rule under `ignore.rules` in `drift.config.json`.',
+    'Opened by drift. To silence a finding, add `// drift-ignore-next-line <rule>` above it or list the rule under `ignore.rules` in `drift.config.json`.',
     '',
   ].join('\n');
 }

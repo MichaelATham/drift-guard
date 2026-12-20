@@ -1,0 +1,5 @@
+{
+  "apis": [
+    { "name": "petstore", "spec": "openapi/petstore.yaml" }
+  ]
+}

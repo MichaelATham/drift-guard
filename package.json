@@ -1,0 +1,44 @@
+{
+  "name": "drift-guard",
+  "version": "0.5.0",
+  "description": "Self-maintaining dependencies and APIs: detect deprecated packages, runtimes and API usage in your code, fix them, and open pull requests.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "drift": "bin/drift.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "action.yml",
+    "README.md",
+    "SPEC.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "drift": "node bin/drift.js",
+    "demo": "node bin/drift.js check examples/demo",
+    "prepublishOnly": "npm test && node bin/drift.js check"
+  },
+  "keywords": [
+    "deprecation",
+    "dependencies",
+    "api",
+    "codemod",
+    "maintenance",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "semver": "^7.8.0",
+    "typescript": "~5.9.3",
+    "yaml": "^2.9.0"
+  }
+}

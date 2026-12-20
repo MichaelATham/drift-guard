@@ -1,0 +1,31 @@
+name: publish
+
+# Publishing a GitHub release publishes that version to npm.
+# Needs a repository secret NPM_TOKEN (an npm granular access token with publish rights).
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.com"
+      - run: npm test
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

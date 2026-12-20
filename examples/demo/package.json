@@ -1,0 +1,13 @@
+{
+  "name": "drift-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A deliberately out-of-date project for trying drift on.",
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "request": "^2.88.2",
+    "uuid": "^3.4.0"
+  }
+}

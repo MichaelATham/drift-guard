@@ -1,0 +1,26 @@
+name: drift check
+
+# On every pull request: fail while the repository has drift at warning level or above.
+# Add `--fail-on error` to block only on things that are already broken.
+# Deterministic and free: --no-ai, so no model and no secrets. Findings show up as annotations on the diff.
+# With a committed .drift/baseline.json it fails only on problems the pull request adds.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx --yes drift-guard check --no-ai

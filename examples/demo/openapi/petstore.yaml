@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: Petstore
+  version: 2.0.0
+servers:
+  - url: https://api.petstore.example/v1
+paths:
+  /pets/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: A pet } }
+  /pets/findByTags:
+    get:
+      deprecated: true
+      x-sunset: "2027-06-30"
+      x-replaced-by: GET /pets/search
+      parameters:
+        - { name: tags, in: query, required: true, schema: { type: string } }
+      responses: { "200": { description: Matching pets } }
+  /pets/search:
+    get:
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses: { "200": { description: Matching pets } }

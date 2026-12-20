@@ -1,0 +1,29 @@
+{
+  "title": "Petstore",
+  "version": "1.0.0",
+  "servers": [
+    "https://api.petstore.example/v1"
+  ],
+  "operations": {
+    "GET /pets/{id}": {
+      "deprecated": false,
+      "sunset": null,
+      "replacement": null,
+      "required": []
+    },
+    "GET /pets/{id}/photos": {
+      "deprecated": false,
+      "sunset": null,
+      "replacement": null,
+      "required": []
+    },
+    "GET /pets/findByTags": {
+      "deprecated": false,
+      "sunset": null,
+      "replacement": null,
+      "required": [
+        "query:tags"
+      ]
+    }
+  }
+}

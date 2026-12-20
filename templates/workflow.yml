@@ -1,0 +1,44 @@
+name: drift
+
+# Weekly: fix deprecated dependencies and API usage and open pull requests.
+# With an ANTHROPIC_API_KEY repository secret, drift also reads release notes and has AI write
+# the fixes it can't make mechanically; every fix is tested before a pull request opens.
+# Without the secret it runs the same way, minus the AI. Model answers are cached between runs.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: .drift/cache
+          key: drift-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: drift-
+      - name: Identify the committer
+        run: |
+          git config user.name "drift-guard[bot]"
+          git config user.email "drift-guard[bot]@users.noreply.github.com"
+      - name: Open pull requests for drift
+        run: npx --yes drift-guard pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

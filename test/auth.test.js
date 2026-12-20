@@ -4,7 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { maskKey, detectProvider } from '../src/auth.js';
+import { maskKey, detectProvider, suggestModels } from '../src/auth.js';
 import { childEnv, cliAsync as cli, project } from './helpers.js';
 
 // A stand-in for the provider: GET /v1/models checks the key, POST /v1/messages records which key and model were used.
@@ -19,6 +19,7 @@ before(async () => {
       const key = req.headers['x-api-key'] ?? req.headers.authorization?.replace('Bearer ', '');
       if (req.url.startsWith('/v1/models') || req.url.startsWith('/models')) {
         if (key?.includes('bad')) return res.writeHead(401).end('{}');
+        if (req.url.startsWith('/models')) return res.end(JSON.stringify({ data: ['text-embedding-3', 'gpt-9-mini', 'whisper-2', 'gpt-10', 'gpt-10-2026-01-01'].map((id) => ({ id })) }));
         return res.end(JSON.stringify({ data: [{ id: 'claude-haiku-5-5' }, { id: 'claude-sonnet-5-5' }] }));
       }
       seen.push({ url: req.url, key, model: JSON.parse(body || '{}').model });
@@ -114,4 +115,29 @@ test('drift --ai with no key outside a terminal explains how to add one', async 
   const res = await cli(['check', root, '--ai', '--only', 'code'], { env: env(home()) });
   assert.equal(res.status, 2);
   assert.match(res.stderr, /Run `drift auth` once to save an API key, or set ANTHROPIC_API_KEY or OPENAI_API_KEY/);
+});
+
+test('OpenAI-compatible keys: drift picks a chat model from the account, and a missing model never crashes a run', async () => {
+  assert.deepEqual(suggestModels(['text-embedding-3', 'gpt-9-mini', 'whisper-2', 'gpt-10', 'gpt-10-2026-01-01', 'o5']), ['o5', 'gpt-10', 'gpt-9-mini']);
+
+  const dir = home();
+  const saved = await run(['auth', '--base-url', base], { ...withInput('sk-proj-good-key-7777\n'), env: env(dir) });
+  assert.equal(saved.status, 0, saved.stderr);
+  assert.match(saved.stderr, /✔ OpenAI-compatible key sk-proj-…7777/);
+  assert.match(saved.stderr, /✔ Model gpt-10/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'credentials.json'), 'utf8')).openai.model, 'gpt-10');
+
+  // A key saved with no model (as an older drift could): AI is off with a note, the run still works.
+  const bare = home();
+  fs.writeFileSync(path.join(bare, 'credentials.json'), JSON.stringify({ default: 'openai', openai: { key: 'sk-proj-x', model: null, baseUrl: null } }));
+  const root = project({ 'a.js': "const util = require('util');\nmodule.exports = util.isArray([]);\n" });
+  const check = await cli(['check', root, '--offline'], { env: env(bare, { DRIFT_AI_BASE_URL: '' }) });
+  assert.equal(check.status, 1, check.stderr);
+  assert.match(check.stdout, /■ Fixable now \(1\)/);
+  const online = await cli(['check', root, '--only', 'code'], { env: env(bare, { DRIFT_AI_BASE_URL: '' }) });
+  assert.notEqual(online.status, 2, online.stderr);
+  assert.match(online.stdout, /AI is off: choose a model for the openai provider with --model <name>/);
+  const insisted = await cli(['check', root, '--only', 'code', '--ai'], { env: env(bare, { DRIFT_AI_BASE_URL: '' }) });
+  assert.equal(insisted.status, 2);
+  assert.match(insisted.stderr, /choose a model for the openai provider/);
 });

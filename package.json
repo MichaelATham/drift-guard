@@ -23,7 +23,7 @@
     "test": "node --test \"test/*.test.js\"",
     "drift": "node bin/drift.js",
     "demo": "node bin/drift.js check examples/demo",
-    "prepublishOnly": "npm test && node bin/drift.js check"
+    "prepublishOnly": "npm test && node bin/drift.js check --no-ai --quiet"
   },
   "keywords": [
     "deprecation",

@@ -154,9 +154,14 @@ export async function main(argv) {
       opts.provider = resolveProvider(config);
       opts.ai = true;
     } catch (err) {
-      if (err.code !== 'NO_MODEL') throw err;
-      if (wantAi === 'required' && !tty) throw err;
-      if (wantAi === 'required' || (tty && !readCredentials().declined)) {
+      if (err.code !== 'NO_MODEL') {
+        // Set up but not usable (for example no model named): run without AI and say why, unless --ai insisted.
+        if (wantAi === 'required') throw err;
+        aiOff = 'misconfigured';
+        opts.aiNote = `AI is off: ${err.message.replace(/^--ai: /, '')}`;
+      }
+      if (err.code === 'NO_MODEL' && wantAi === 'required' && !tty) throw err;
+      if (err.code === 'NO_MODEL' && (wantAi === 'required' || (tty && !readCredentials().declined))) {
         const ok = await login({
           provider: values.provider,
           baseUrl: values['base-url'],
@@ -168,12 +173,18 @@ export async function main(argv) {
               : `  ${c.bold('drift works best with AI.')} It reads your dependencies' release notes for breaking changes\n  and writes fixes for what drift can't fix on its own, checked by your tests.`,
         });
         if (ok) {
-          opts.provider = resolveProvider(config);
-          opts.ai = true;
+          try {
+            opts.provider = resolveProvider(config);
+            opts.ai = true;
+          } catch (again) {
+            if (wantAi === 'required') throw again;
+            aiOff = 'misconfigured';
+            opts.aiNote = `AI is off: ${again.message.replace(/^--ai: /, '')}`;
+          }
           process.stderr.write('\n');
         } else if (wantAi === 'required') return 2;
       }
-      if (!opts.ai) aiOff = 'no-key';
+      if (!opts.ai && !aiOff) aiOff = 'no-key';
     }
   }
   if (opts.progress !== SILENT) {

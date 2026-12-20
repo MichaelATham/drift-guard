@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import readline from 'node:readline';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -114,6 +115,24 @@ export async function verifyKey(provider, key, baseUrl) {
   }
 }
 
+/** Chat models from a provider's model list, newest-looking first, for suggesting a default. */
+export function suggestModels(ids = []) {
+  return ids
+    .filter((id) => /^(gpt-|o\d|chatgpt-)/.test(id) && !/(embed|audio|tts|whisper|dall|image|realtime|transcribe|moderation|search|instruct|preview|\d{4}-\d{2}-\d{2})/.test(id))
+    .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+    .slice(0, 5);
+}
+
+function ask(question) {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
+    rl.question(question, (answer) => {
+      rl.close();
+      resolve(answer.trim());
+    });
+  });
+}
+
 /** Read a secret: masked with • in a terminal, or the whole of stdin when piped. */
 export function readSecret(prompt, { input = process.stdin, output = process.stderr } = {}) {
   return new Promise((resolve, reject) => {
@@ -189,6 +208,7 @@ export async function login(opts = {}) {
     say();
   }
 
+  let lastModels = [];
   let key;
   try {
     key = await readSecret(`  ${p.bold('API key')} ${p.dim('›')} `);
@@ -218,6 +238,7 @@ export async function login(opts = {}) {
   if (opts.verify !== false) {
     if (interactive) out.write(`  ${p.dim('…')} Checking the key with ${PROVIDERS[provider].label}`);
     const check = await verifyKey(provider, key, opts.baseUrl || process.env.DRIFT_AI_BASE_URL);
+    lastModels = check.models ?? [];
     if (interactive) out.write('\r\u001b[2K');
     if (check.rejected) {
       say(`  ${p.red('✖')} ${PROVIDERS[provider].label} rejected this key (${check.status}). Nothing was saved.`);
@@ -232,7 +253,19 @@ export async function login(opts = {}) {
     }
   }
 
-  const file = saveCredential(provider, { key, model: opts.model ?? null, baseUrl: opts.baseUrl ?? null });
+  // Anthropic has a default model; an OpenAI-compatible provider needs one named.
+  let model = opts.model ?? null;
+  if (!model && provider === 'openai') {
+    const suggested = suggestModels(lastModels);
+    if (interactive) {
+      say();
+      if (suggested.length) say(p.dim(`  Models on this account include: ${suggested.join(', ')}`));
+      model = (await ask(`  ${p.bold('Model for drift to use')}${suggested[0] ? p.dim(` [${suggested[0]}]`) : ''} ${p.dim('›')} `)) || suggested[0] || null;
+    } else model = suggested[0] ?? null;
+    if (model) say(`  ${p.green('✔')} Model ${model}`);
+    else say(`  ${p.yellow('!')} No model chosen. Run drift auth --model <name>, or pass --model when you run drift.`);
+  }
+  const file = saveCredential(provider, { key, model, baseUrl: opts.baseUrl ?? null });
   say(`  ${p.green('✔')} Saved to ${displayPath(file)}`);
   if (interactive && !opts.inline) {
     say();

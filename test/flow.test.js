@@ -80,8 +80,8 @@ test('cli: exit codes, --json, --fail-on, init', () => {
 
   const init = cli(['init', root, '--ci']);
   assert.match(init.stdout, /created drift\.config\.json\ncreated \.github\/workflows\/drift\.yml\ncreated \.github\/workflows\/drift-check\.yml/);
-  assert.match(read(root, '.github/workflows/drift-check.yml'), /npx --yes drift-guard check --no-ai/);
-  assert.match(read(root, '.github/workflows/drift.yml'), /npx --yes drift-guard pr/);
+  assert.match(read(root, '.github/workflows/drift-check.yml'), /npx --yes driftwatch check --no-ai/);
+  assert.match(read(root, '.github/workflows/drift.yml'), /npx --yes driftwatch pr/);
   assert.match(cli(['init', root]).stdout, /exists  drift\.config\.json/);
 
   // Inside GitHub Actions the same command also annotates the diff and writes the job summary.

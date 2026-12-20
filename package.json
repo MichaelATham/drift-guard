@@ -1,5 +1,5 @@
 {
-  "name": "drift-guard",
+  "name": "driftwatch",
   "version": "0.5.0",
   "description": "Self-maintaining dependencies and APIs: detect deprecated packages, runtimes and API usage in your code, fix them, and open pull requests.",
   "license": "MIT",

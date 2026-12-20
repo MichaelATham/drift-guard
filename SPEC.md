@@ -1,6 +1,6 @@
 # Drift Guard — specification
 
-Status: v0.5, implemented in this repository. Package `drift-guard`, command `drift`.
+Status: v0.5, implemented in this repository. Package `driftwatch`, command `drift`.
 
 ## 1. Problem
 

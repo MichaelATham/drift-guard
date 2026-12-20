@@ -35,10 +35,10 @@ jobs:
           restore-keys: drift-
       - name: Identify the committer
         run: |
-          git config user.name "drift-guard[bot]"
-          git config user.email "drift-guard[bot]@users.noreply.github.com"
+          git config user.name "driftwatch[bot]"
+          git config user.email "driftwatch[bot]@users.noreply.github.com"
       - name: Open pull requests for drift
-        run: npx --yes drift-guard pr
+        run: npx --yes driftwatch pr
         env:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
